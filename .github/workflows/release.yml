@@ -43,8 +43,8 @@ jobs:
         run: |
           curl --fail --silent --show-error --location --output ffmpeg.zip "$FFMPEG"
           echo "$FFMPEG_SHA256  ffmpeg.zip" | sha256sum --check
-          unzip -q -j ffmpeg.zip '*/bin/ffmpeg.exe' -d ffmpeg
-          python tool/bundle_backend.py --ffmpeg ffmpeg/ffmpeg.exe
+          python -m zipfile --extract ffmpeg.zip ffmpeg
+          python tool/bundle_backend.py --ffmpeg ffmpeg/*/bin/ffmpeg.exe
 
       - name: Build the app
         run: flutter build windows --release
