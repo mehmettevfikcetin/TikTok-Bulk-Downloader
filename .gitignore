@@ -1,8 +1,14 @@
-dist/ 
-build/ 
-*.spec 
-*.exe 
-__pycache__/ 
-ffmpeg.exe 
-ffprobe.exe 
-yt-dlp.exe 
+# Flutter
+.dart_tool/
+.flutter-plugins-dependencies
+/build/
+/coverage/
+*.iml
+.idea/
+
+# Python
+__pycache__/
+
+# Made by the build or taken from elsewhere
+*.exe
+*.log

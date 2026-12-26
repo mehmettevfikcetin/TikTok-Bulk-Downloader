@@ -1,0 +1,72 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
+  build:
+    needs: check
+    runs-on: windows-2025
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      FFMPEG: https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip
+      FFMPEG_SHA256: b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd
+      INNO: https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe
+      INNO_SHA256: 8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The app compares its own version with the newest tag to offer updates.
+      - name: Compare the tag with the version of the app
+        run: |
+          grep "^version: ${GITHUB_REF_NAME#v}+" pubspec.yaml || {
+            echo "::error file=pubspec.yaml::The version is not that of the tag $GITHUB_REF_NAME"
+            exit 1
+          }
+
+      - uses: ./.github/actions/setup
+
+      - name: Put the download part together
+        run: |
+          curl --fail --silent --show-error --location --output ffmpeg.zip "$FFMPEG"
+          echo "$FFMPEG_SHA256  ffmpeg.zip" | sha256sum --check
+          unzip -q -j ffmpeg.zip '*/bin/ffmpeg.exe' -d ffmpeg
+          python tool/bundle_backend.py --ffmpeg ffmpeg/ffmpeg.exe
+
+      - name: Build the app
+        run: flutter build windows --release
+
+      # The app relies on the name of this file when GitHub's API does not answer:
+      # see update_service.dart. There may be no other .exe in the release: version
+      # 1 of the program takes the first one it finds.
+      - name: Build the setup program
+        run: |
+          curl --fail --silent --show-error --location --output innosetup.exe "$INNO"
+          echo "$INNO_SHA256  innosetup.exe" | sha256sum --check
+          ./innosetup.exe //PORTABLE=1 //VERYSILENT //SUPPRESSMSGBOXES //CURRENTUSER "//DIR=$(cygpath -w "$RUNNER_TEMP/inno")"
+          "$RUNNER_TEMP/inno/ISCC.exe" "//DAppVersion=${GITHUB_REF_NAME#v}" installer/setup.iss
+
+      # A draft, because everybody who has the app is offered what is published:
+      # somebody has to try this very file first.
+      - name: Draft the GitHub Release
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
+        with:
+          files: build/installer/TikTokIndirici-Kurulum-v*.exe
+          fail_on_unmatched_files: true
+          draft: true
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

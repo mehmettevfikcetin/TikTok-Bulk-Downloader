@@ -1,228 +1,96 @@
-<div align="center">
+<p align="center">
+  <img src="assets/icon/app_icon.png" alt="" width="112" />
+</p>
 
-# 🎬 TikTok Bulk Downloader
+<h1 align="center">TikTok İndirici</h1>
 
-### TikTok Toplu Video İndirici
+<p align="center">Windows için toplu video indirici. TikTok başta olmak üzere YouTube, Instagram, X, Facebook ve daha pek çok site.<br/>
+<i>A bulk video downloader for Windows: TikTok first, and YouTube, Instagram, X, Facebook and many more.</i></p>
 
-<br>
+Android sürümü: [tiktok-bulk-downloader-android](https://github.com/mehmettevfikcetin/tiktok-bulk-downloader-android)
 
-[![Version](https://img.shields.io/badge/version-1.8.9-blue?style=for-the-badge&logo=semver)](https://github.com/mehmettevfikcetin/TikTok-Bulk-Downloader/releases/latest)
-[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![PyQt6](https://img.shields.io/badge/PyQt6-GUI-41CD52?style=for-the-badge&logo=qt&logoColor=white)](https://www.riverbankcomputing.com/software/pyqt/)
-[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/mehmettevfikcetin/TikTok-Bulk-Downloader?style=for-the-badge&logo=github)](https://github.com/mehmettevfikcetin/TikTok-Bulk-Downloader/stargazers)
+## Neler yapar?
 
-<br>
+- **Toplu indirme:** Bir profilin ya da koleksiyonun bağlantısı içindeki bütün videoları getirir. İstemediklerinizin işaretini kaldırın.
+- **Yapıştırmak bile gerekmez:** Tarayıcıda bir bağlantı kopyalayıp pencereye dönün, uygulama onu tanır.
+- **Giriş zorunlu değil:** Herkese açık videolar için hesap gerekmez. Koleksiyonlar ve özel içerikler için uygulamanın içinden, TikTok'un kendi sayfasında giriş yapın (QR kodla da olur).
+- **En yüksek kalite, isterseniz daha küçüğü:** Videolar sitenin verdiği en iyi kalitede iner (YouTube'da 4K ve üstü dahil). **Başlat**'ın üstünden daha düşük bir kalite seçebilirsiniz; tek videoda dosya boyutlarını da görürsünüz.
+- **Klasörü ana ekrandan seçin:** Son kullandığınız klasörler tek tıkla açılan menüde durur.
+- **Duraklatın, kapatın, sürdürün:** Liste diskte durur. Pencereyi kapatsanız da indirme saatin yanındaki simgede sürer; bilgisayar o sırada uykuya geçmez.
+- **İndirileni bir daha indirmez:** Klasördeki videoları tanır, 1.x sürümlerinin indirdiklerini de.
+- **Fotoğraf gönderileri:** TikTok'taki bütün resimler tam boyutta kaydedilir.
+- **Güncel kalır:** İndirme motoru (yt-dlp) günde bir kez ve bir site okunamadığında kendiliğinden yenilenir. Uygulamanın yeni sürümü tek tıkla kurulur.
+- **Türkçe ve İngilizce, açık ve koyu tema.**
 
-**[🇹🇷 Türkçe](#-türkçe)** · **[🇬🇧 English](#-english)**
+## Kurulum
 
-<br>
+1. [Releases sayfasından](../../releases/latest) `TikTokIndirici-Kurulum-vX.Y.Z.exe` dosyasını indirip çalıştırın. Yönetici izni gerekmez.
+2. Uygulama imzasız olduğu için Windows ilk seferde "Windows kişisel bilgisayarınızı korudu" diyebilir: **Ek bilgi → Yine de çalıştır**.
 
-<img src="https://raw.githubusercontent.com/mehmettevfikcetin/TikTok-Bulk-Downloader/main/icon.ico" width="120" alt="TikTok Bulk Downloader Logo">
+Windows 10 (1809) ya da yenisi, 64 bit.
 
-<br>
+**1.x sürümünden geçiş:** Eski programın indirme klasörü kendiliğinden devralınır, oradaki videolar yeniden indirilmez. Çerez dosyasına artık gerek yok.
 
-> TikTok koleksiyonlarınızdaki videoları toplu olarak indirin.<br>
-> Bulk download videos from your TikTok collections.
+## Klavye
 
-</div>
+| Kısayol | |
+|---|---|
+| `Ctrl+V` | Panodaki bağlantıyı getirir |
+| `Ctrl+A` | Tümünü seçer ya da bırakır |
+| `Ctrl+P` | Duraklatır, sürdürür |
+| `Ctrl+O` | İndirme klasörünü açar |
 
-<br>
+## Sık sorulanlar
 
----
+**Hangi siteler çalışır?**
+İndirmeyi yapan [yt-dlp yüzlerce siteyi tanır](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md). Aralık 2026'da herkese açık videolarla denenenler: TikTok, YouTube, Instagram, X, Facebook, Pinterest, Bluesky, Streamable, Bilibili ve SoundCloud. Çalışmayanlar: TikTok dışında giriş isteyen içerikler, canlı yayınlar, Netflix gibi kopya korumalı siteler ve uygulamaları reddeden siteler (Reddit, Vimeo, Dailymotion gibi).
 
-<br>
+**Şifrem güvende mi?**
+Giriş, Edge'in (yoksa Chrome'un) ayrı ve boş bir penceresinde, TikTok'un kendi sayfasında yapılır. Uygulama şifrenizi görmez; yalnızca oturum bilgisini alır, Windows'un hesabınıza ait anahtarıyla şifreleyip saklar ve yalnızca TikTok'a gönderir. Pencerenin geçici profili kapanınca silinir. **Ayarlar → Giriş bilgisini sil** ile oturum bilgisini de silebilirsiniz.
 
-# 🇹🇷 Türkçe
+**Ayarlar nerede duruyor?**
+`%LOCALAPPDATA%\TikTok Indirici`. Bir sorun olursa oradaki `log.txt` işe yarar. Uygulamayı kaldırırken bunların silinip silinmeyeceği sorulur; videolarınıza dokunulmaz.
 
-## 📋 Nedir?
+## Development
 
-**TikTok Toplu Video İndirici**, TikTok'ta kaydettiğiniz koleksiyonlardaki videoları toplu olarak bilgisayarınıza indirmenizi sağlayan masaüstü uygulamasıdır. Modern koyu tema arayüzü, otomatik güncelleme sistemi ve akıllı atlama mekanizması ile kolay ve hızlı kullanım sunar.
+Flutter draws the window and starts a Python process that fetches and downloads with yt-dlp; the two talk in lines of JSON ([backend.dart](lib/core/services/backend.dart), [main.py](python/main.py)). Seven files in `python/` come from the Android app and differ only in choosing the quality; [compare_with_mobile.py](tool/compare_with_mobile.py) shows how.
 
-## ✨ Özellikler
+**Prerequisites:** Flutter 3.41.4, Visual Studio 2022 (or its Build Tools) with "Desktop development with C++", Python 3.12, [FFmpeg](https://www.gyan.dev/ffmpeg/builds/), Developer Mode of Windows switched on.
 
-| Özellik | Açıklama |
-|---------|----------|
-| 📦 **Toplu İndirme** | Koleksiyondaki tüm videoları tek seferde indirir |
-| ⚡ **Akıllı Atlama** | Daha önce indirilen videoları otomatik algılar ve atlar |
-| 🎯 **Otomatik Link Bulma** | yt-dlp ile koleksiyon sayfasındaki tüm linkleri otomatik çeker |
-| 🎨 **Modern Arayüz** | Catppuccin Mocha temalı şık koyu tema tasarımı |
-| 📊 **Detaylı İlerleme** | Her video için ayrı + toplam ilerleme çubuğu |
-| 📝 **Hata Raporlama** | İndirilemeyen videoların detaylı listesi ve kopyalama imkanı |
-| 🔄 **Otomatik Güncelleme** | Yeni sürüm çıktığında otomatik bildirim ve tek tıkla güncelleme |
-| 🔒 **Anti-Bot Koruma** | TikTok engellemelerini önlemek için akıllı bekleme süreleri |
-| 🎬 **FFmpeg Entegrasyonu** | Ses/görüntü senkronizasyonu ve format dönüşümü |
-| 📂 **Klasör Yönetimi** | İndirme klasörünü seçme ve hızlı açma |
-
-## 🛠️ Kurulum
-
-### Hazır .exe ile (Önerilen)
-
-1. [**Releases**](https://github.com/mehmettevfikcetin/TikTok-Bulk-Downloader/releases/latest) sayfasından en son `.exe` dosyasını indirin
-2. Çalıştırın — kurulum gerekmez!
-
-### Kaynak Koddan
-
-```bash
-# Projeyi indirin
-git clone https://github.com/mehmettevfikcetin/TikTok-Bulk-Downloader.git
-cd TikTok-Bulk-Downloader
-
-# Kütüphaneleri yükleyin
-pip install PyQt6 requests
-
-# Ek gereksinimler (aynı klasöre koyun)
-# - yt-dlp.exe  → https://github.com/yt-dlp/yt-dlp/releases
-# - ffmpeg.exe  → https://ffmpeg.org/download.html
-
-# Uygulamayı başlatın
-python tiktok_downloader.py
+```powershell
+flutter pub get
+python tool/bundle_backend.py --ffmpeg C:\path\to\ffmpeg.exe
+flutter run -d windows
 ```
 
-## 🚀 Kullanım Rehberi
+**Tests**
 
-### Adım 1 — Çerez Dosyasını Hazırlayın
-
-1. Chrome veya Edge tarayıcınıza **"Get cookies.txt LOCALLY"** eklentisini kurun
-2. [TikTok.com](https://www.tiktok.com)'a giriş yapın
-3. İndirmek istediğiniz koleksiyon sayfasına gidin
-4. Eklenti simgesine tıklayın → **"Export All Cookies"** ile `.txt` dosyasını kaydedin
-
-### Adım 2 — Linkleri Getirin
-
-1. Uygulamada **"📂 Seç"** butonuyla çerez dosyasını seçin
-2. **Hedef URL** alanına koleksiyon sayfasının linkini yapıştırın
-3. **"🎯 Bağlantıları Getir"** butonuna tıklayın
-4. Tüm video linkleri otomatik olarak listelenecektir
-
-### Adım 3 — İndirin
-
-1. **"📁 Gözat"** ile indirme klasörünü seçin
-2. **"⚡ İndirmeyi Başlat"** butonuna tıklayın
-3. İlerlemeyi tablodaki durum çubuklarından takip edin
-
-> 💡 **İpucu:** Daha önce indirdiğiniz videolar otomatik olarak atlanır, böylece aynı koleksiyonu tekrar indirmeye çalışsanız bile zaman kaybetmezsiniz.
-
-## ⚙️ Gereksinimler
-
-| Bileşen | Minimum |
-|---------|---------|
-| İşletim Sistemi | Windows 10/11 |
-| Python | 3.10+ (kaynak koddan çalıştırma için) |
-| PyQt6 | 6.x |
-| yt-dlp | Güncel sürüm |
-| FFmpeg | Güncel sürüm |
-
-<br>
-
----
-
-<br>
-
-# 🇬🇧 English
-
-## 📋 What Is It?
-
-**TikTok Bulk Downloader** is a desktop application that lets you bulk download videos from your saved TikTok collections to your computer. It features a modern dark theme UI, automatic updates, and smart skip mechanisms for a smooth experience.
-
-## ✨ Features
-
-| Feature | Description |
-|---------|-------------|
-| 📦 **Bulk Download** | Downloads all videos in a collection at once |
-| ⚡ **Smart Skip** | Automatically detects and skips previously downloaded videos |
-| 🎯 **Auto Link Fetching** | Extracts all video links from a collection page via yt-dlp |
-| 🎨 **Modern UI** | Sleek dark theme inspired by Catppuccin Mocha |
-| 📊 **Detailed Progress** | Individual + total progress bars for every video |
-| 📝 **Error Reporting** | Detailed list of failed downloads with copy functionality |
-| 🔄 **Auto Update** | Notifies and updates with one click when a new version is released |
-| 🔒 **Anti-Bot Protection** | Smart delays to avoid TikTok rate-limiting |
-| 🎬 **FFmpeg Integration** | Audio/video sync and format conversion |
-| 📂 **Folder Management** | Download folder selection and quick open |
-
-## 🛠️ Installation
-
-### Pre-built .exe (Recommended)
-
-1. Download the latest `.exe` from [**Releases**](https://github.com/mehmettevfikcetin/TikTok-Bulk-Downloader/releases/latest)
-2. Run it — no installation required!
-
-### From Source
-
-```bash
-# Clone the repository
-git clone https://github.com/mehmettevfikcetin/TikTok-Bulk-Downloader.git
-cd TikTok-Bulk-Downloader
-
-# Install dependencies
-pip install PyQt6 requests
-
-# Additional requirements (place in the same folder)
-# - yt-dlp.exe  → https://github.com/yt-dlp/yt-dlp/releases
-# - ffmpeg.exe  → https://ffmpeg.org/download.html
-
-# Run the application
-python tiktok_downloader.py
+```powershell
+flutter test
+pip install -r python/requirements.txt
+python -m unittest discover -s test/python
 ```
 
-## 🚀 Usage Guide
+Set `TIKTOK_INDIRICI_DATA` to a folder to try the app without touching your own settings.
 
-### Step 1 — Prepare Cookie File
+**Making a release**
 
-1. Install the **"Get cookies.txt LOCALLY"** extension on Chrome or Edge
-2. Log in to [TikTok.com](https://www.tiktok.com)
-3. Navigate to the collection page you want to download
-4. Click the extension icon → **"Export All Cookies"** to save the `.txt` file
+1. Put the newest [yt-dlp](https://pypi.org/project/yt-dlp/) into [requirements.txt](python/requirements.txt).
+2. Raise `version` in `pubspec.yaml`.
+3. Push a tag with the same version, e.g. `v2.0.1`. [release.yml](.github/workflows/release.yml) tests, builds and puts the setup program into a draft on the Releases page.
+4. Try that file, then publish the draft. From then on the app offers it to everybody.
 
-### Step 2 — Fetch Links
+## License / Lisans
 
-1. In the app, click **"📂 Select"** to choose your cookie file
-2. Paste the collection page URL into the **Target URL** field
-3. Click **"🎯 Fetch Links"**
-4. All video links will be automatically listed
+[MIT](LICENSE)
 
-### Step 3 — Download
+| Yazılım | Lisans |
+|---|---|
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp) | Unlicense |
+| [Python](https://www.python.org) | PSF License |
+| [PyCryptodome](https://www.pycryptodome.org) | BSD-2-Clause / Public Domain |
+| [FFmpeg](https://ffmpeg.org), [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) derlemesi | GPL v3 |
+| [Rubik](https://github.com/googlefonts/rubik) yazı tipi | SIL OFL 1.1 |
 
-1. Click **"📁 Browse"** to choose a download folder
-2. Click **"⚡ Start Download"**
-3. Track progress via the status bars in the table
-
-> 💡 **Tip:** Previously downloaded videos are automatically skipped, so re-running on the same collection won't waste time.
-
-## ⚙️ Requirements
-
-| Component | Minimum |
-|-----------|---------|
-| OS | Windows 10/11 |
-| Python | 3.10+ (for running from source) |
-| PyQt6 | 6.x |
-| yt-dlp | Latest |
-| FFmpeg | Latest |
-
-<br>
-
----
-
-<br>
-
-<div align="center">
-
-## ⚠️ Yasal Uyarı / Disclaimer
-
-Bu araç sadece **kişisel arşivleme** ve **eğitim amaçlıdır**.<br>
-İçerik üreticilerinin telif haklarına ve TikTok Hizmet Koşullarına saygı gösterin.
-
-This tool is for **personal archiving** and **educational purposes** only.<br>
-Please respect content creators' copyrights and TikTok's Terms of Service.
-
-<br>
-
----
-
-<br>
-
-**Geliştirici / Developer:** [mehmettevfikcetin](https://github.com/mehmettevfikcetin)
-
-⭐ Projeyi beğendiyseniz yıldız vermeyi unutmayın! / If you like this project, don't forget to star it!
-
-</div>
+Bu araç kişisel arşivleme içindir. İçerik üreticilerinin haklarına ve sitelerin kullanım koşullarına uyun.
+*This tool is for personal archiving. Respect the rights of creators and the terms of the sites.*

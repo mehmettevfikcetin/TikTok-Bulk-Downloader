@@ -1,0 +1,58 @@
+name: tiktok_indirici
+description: "Downloads videos from TikTok and other sites, many at once."
+publish_to: 'none'
+
+version: 2.0.0+20
+
+environment:
+  sdk: ^3.11.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  flutter_localizations:
+    sdk: flutter
+
+  intl: any
+
+  path_provider: ^2.1.5
+
+  file_picker: ^8.1.4
+
+  url_launcher: ^6.3.1
+
+  cached_network_image: ^3.4.1
+
+  http: ^1.2.2
+
+  # Checks a downloaded update against the digest that GitHub gives.
+  crypto: ^3.0.6
+
+  package_info_plus: ^8.0.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+
+flutter:
+
+  uses-material-design: true
+
+  generate: true
+
+  fonts:
+    - family: Rubik
+      fonts:
+        - asset: assets/fonts/Rubik-Regular.ttf
+        - asset: assets/fonts/Rubik-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Rubik-Bold.ttf
+          weight: 700
+
+  assets:
+    - assets/fonts/OFL.txt
+    - assets/icon/app_icon.png
+    - assets/sounds/
