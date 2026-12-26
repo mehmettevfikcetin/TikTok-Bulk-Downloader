@@ -358,7 +358,9 @@ void main() {
       // The new version looks whether there is a newer one still.
       github.version = '1.2.3';
       await create().check();
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      for (var i = 0; i < 100 && files().isNotEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
 
       expect(files(), isEmpty);
     });

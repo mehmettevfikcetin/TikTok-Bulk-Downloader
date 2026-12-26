@@ -21,6 +21,8 @@ class _Browser {
       final socket = await WebSocketTransformer.upgrade(request);
       _sockets.add(socket);
       _listening.add(socket.listen((message) {
+        // This question was on its way when the window closed.
+        if (_closed) return;
         final question = jsonDecode(message as String) as Map<String, dynamic>;
         asked.add(question['method'] as String);
         if (question['method'] == 'Storage.getCookies') {
@@ -41,6 +43,7 @@ class _Browser {
   final FakeProcess process = FakeProcess((_, _) => null);
   final List<String> asked = [];
   List<Map<String, Object>> cookies = [];
+  bool _closed = false;
 
   /// Ends without saying goodbye on the connection at once.
   Future<void> closeSlowly() async {
@@ -55,6 +58,7 @@ class _Browser {
   }
 
   Future<void> close() async {
+    _closed = true;
     process.end(0);
     for (final socket in _sockets) {
       await socket.close();
