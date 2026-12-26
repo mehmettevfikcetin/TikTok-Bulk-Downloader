@@ -15,9 +15,11 @@ from urllib.parse import urlsplit
 import yt_dlp
 from yt_dlp.extractor.tiktok import TikTokIE as _TikTokIE
 from yt_dlp.networking import Request
+from yt_dlp.networking.exceptions import HTTPError
 from yt_dlp.utils import mimetype2ext, traverse_obj
 
 import app_errors
+import parts
 import sites
 from cookie_file import open_cookies
 
@@ -43,6 +45,9 @@ ENGINE_ERRORS = ('extraction_failed', 'rejected', 'unknown')
 NETWORK_WAIT_SECONDS = 10 * 60
 NETWORK_POLL_SECONDS = 3
 INTER_VIDEO_DELAY = 2.0
+
+# YouTube shuts out for up to an hour whoever opens about 300 videos within one.
+YOUTUBE_PER_HOUR = 250
 
 PHOTO_TYPES = ('.jpg', '.jpeg', '.webp', '.png', '.heic')
 
@@ -162,7 +167,30 @@ class _Downloader(yt_dlp.YoutubeDL):
             for part in info_dict.get('requested_formats') or ()]
         return super().process_info(info_dict)
 
+    def _fetch_parts(self, name, info):
+        """Fetches most of the file faster than yt-dlp would. When something goes
+        wrong, yt-dlp goes on from what is there; but an address that is refused is
+        not asked again."""
+        def report(have):
+            if _stop_request(self._stop_check):
+                raise _Stopped()
+            for hook in self._progress_hooks:
+                hook({'status': 'downloading', 'filename': name,
+                      'downloaded_bytes': have, 'total_bytes': info['filesize']})
+
+        try:
+            parts.fetch(self, name, info, report)
+        except _Stopped:
+            raise
+        except Exception as e:  # noqa: BLE001 — yt-dlp meets it too, if it matters
+            _log('not in parts any more: {}'.format(e))
+            if isinstance(e, HTTPError) and e.status in (403, 429):
+                raise yt_dlp.utils.DownloadError(
+                    'unable to download video data: {}'.format(e)) from e
+
     def dl(self, name, info, *args, **kwargs):
+        if parts.worth_it(info):
+            self._fetch_parts(name, info)
         result = super().dl(name, info, *args, **kwargs)
         # Streams come in pieces of a kind that neither the FFmpeg of the app nor
         # every gallery can read. Android itself can.
@@ -248,6 +276,12 @@ def _wait_for_network(url, stop_check):
             return True
         _interruptible_sleep(NETWORK_POLL_SECONDS, stop_check)
     return False
+
+
+def _size_of(folder):
+    return sum(
+        os.path.getsize(os.path.join(where, name))
+        for where, _, names in os.walk(folder) for name in names)
 
 
 def _video_dir(output_dir, video_id):
@@ -349,8 +383,9 @@ def download_video(
     seconds that has. `quality` is that of sites.py.
 
     Returns dict: {'status', 'files', 'error'}, where the status is
-    'completed', 'error' or 'stopped'. An error also has its 'code', and
-    'offline' when the connection did not come back.
+    'completed', 'error' or 'stopped'. An error also has its 'code', 'offline'
+    when the connection did not come back, and 'enough' when the site wants to be
+    left alone for a while.
     """
     os.makedirs(output_dir, exist_ok=True)
     captured = {'path': None, 'parts': 0}
@@ -391,6 +426,7 @@ def download_video(
             captured['path'] = info.get('_filename') or d.get('filename')
 
     attempt = 0
+    had = _size_of(output_dir)
     while True:
         if _stop_request(stop_check):
             return {'status': 'stopped', 'files': [], 'error': None}
@@ -445,7 +481,15 @@ def download_video(
             if _stop_request(stop_check):
                 return {'status': 'stopped', 'files': [], 'error': None}
 
-        delays = RETRY_DELAYS.get(code, ())
+        # As long as each address of YouTube brings a large file further, there is
+        # no reason to give up. See parts.py.
+        have = _size_of(output_dir)
+        if code == 'rejected' and sites.is_youtube(video_url) and have >= had + parts.PIECE:
+            attempt = 0
+        had = max(had, have)
+
+        enough = app_errors.asked_too_often(last_error)
+        delays = () if enough else RETRY_DELAYS.get(code, ())
         if offline or attempt == len(delays):
             return {
                 'status': 'error',
@@ -453,6 +497,7 @@ def download_video(
                 'error': app_errors.from_message(last_error),
                 'code': code,
                 'offline': offline,
+                'enough': enough,
             }
         _interruptible_sleep(delays[attempt], stop_check)
         attempt += 1
@@ -503,6 +548,8 @@ def process_queue(
     stats = {'completed': 0, 'skipped': 0, 'error': 0}
     failures_in_a_row = 0
     quality = store.quality()
+    slowly = YOUTUBE_PER_HOUR < sum(
+        sites.is_youtube(v['url']) and v['id'] not in saved_ids for v in videos)
 
     for i, entry in enumerate(videos, done_before):
         if _stop_request(stop_check):
@@ -529,6 +576,7 @@ def process_queue(
             report('skipped', percent=100)
             continue
 
+        begun = time.time()
         report('downloading')
         video_dir = _video_dir(output_dir, video_id)
         result = download_video(
@@ -582,12 +630,17 @@ def process_queue(
             report('error', error=result['error'])
             if result['code'] in STOPPING_ERRORS:
                 failures_in_a_row += 1
-            stop = result.get('offline') or failures_in_a_row == MAX_FAILURES_IN_A_ROW
+            stop = (
+                result.get('offline') or result.get('enough')
+                or failures_in_a_row == MAX_FAILURES_IN_A_ROW)
             if stop and only is None and store.waiting_count():
                 store.stopped(result['code'])
                 break
 
-        _interruptible_sleep(INTER_VIDEO_DELAY, stop_check)
+        pause = INTER_VIDEO_DELAY
+        if slowly and sites.is_youtube(url):
+            pause = max(pause, begun + 3600 / YOUTUBE_PER_HOUR - time.time())
+        _interruptible_sleep(pause, stop_check)
 
     if only is None and _stop_request(stop_check) == 'cancel':
         store.cancel()

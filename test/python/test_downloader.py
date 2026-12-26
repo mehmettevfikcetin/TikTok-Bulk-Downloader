@@ -384,6 +384,10 @@ class ClassifyTest(unittest.TestCase):
             "ERROR: [x] 123: This video is not available in your region",
         ],
         'rejected': [
+            # It says that nothing is there, and means that it was asked too often.
+            "[youtube] abc: Video unavailable. This content isn't available, try again later. "
+            'The current session has been rate-limited by YouTube for up to an hour. It is '
+            'recommended to use `-t sleep`',
             "ERROR: unable to download video data: HTTP Error 403: Forbidden",
             "ERROR: [TikTok] 123: Unable to download webpage: HTTP Error 429: Too Many Requests",
             "ERROR: [youtube] 123: Sign in to confirm you're not a bot. Use --cookies-from-browser or --cookies for the authentication.",
@@ -552,6 +556,24 @@ class RetryTest(TempDirTest):
         self.assertEqual(result['status'], 'stopped')
 
 
+class TooOftenTest(TempDirTest):
+    def test_nothing_is_tried_again_when_the_site_was_asked_too_often(self):
+        calls = []
+
+        def extract(*_, **__):
+            calls.append(1)
+            raise yt_dlp.utils.DownloadError(
+                "ERROR: [youtube] abc: Video unavailable. This content isn't available, try "
+                'again later. The current session has been rate-limited by YouTube for up to an hour')
+
+        with mock.patch.object(yt_dlp.YoutubeDL, 'extract_info', extract), \
+                mock.patch.object(downloader, 'RETRY_DELAYS', {'rejected': (0, 0)}):
+            result = downloader.download_video(
+                'https://youtu.be/abc', '1', self.dir, None, None, 0, 1, '', Recorder(), None)
+
+        self.assertEqual((result['code'], result['enough'], len(calls)), ('rejected', True, 1))
+
+
 class StopTest(QueueTest):
     @staticmethod
     def failed(code, **extra):
@@ -589,6 +611,39 @@ class StopTest(QueueTest):
         end = self.run_queue([None] * 8, Storage(error=OSError('No space left')))
 
         self.assertEqual((end['stopReason'], self.attempts), ('save_failed', 5))
+
+    def test_stops_at_once_when_the_site_was_asked_too_often(self):
+        end = self.run_queue([self.failed('rejected', enough=True)] * 3)
+
+        self.assertEqual((end['stopReason'], self.attempts), ('rejected', 1))
+        self.assertEqual(self.waiting(), ['1', '2'])
+
+    def test_a_long_list_of_youtube_stays_below_what_youtube_allows(self):
+        def pauses(url, count, saved=0):
+            self.fill([url] * count)
+            with open(self.ledger, 'w', encoding='utf-8') as f:
+                f.write(''.join('{}\n'.format(i) for i in range(saved)))
+            path = self.path('clip.mp4')
+
+            def download(**_):
+                with open(path, 'wb'):
+                    pass
+                return {'status': 'completed', 'files': [path], 'error': None}
+
+            with mock.patch.object(downloader, 'download_video', download), \
+                    mock.patch.object(downloader, '_interruptible_sleep') as sleep, \
+                    mock.patch.object(downloader, 'YOUTUBE_PER_HOUR', 20), \
+                    redirect_stdout(io.StringIO()):
+                downloader.process_queue(
+                    self.store, self.cache, None, None, self.ledger, Recorder(), None,
+                    Storage(existing=[str(i) for i in range(saved)]))
+            return {round(call.args[0] / 10) * 10 for call in sleep.call_args_list}
+
+        youtube = 'https://www.youtube.com/watch?v=abc'
+        self.assertEqual(pauses(youtube, 21), {180})
+        self.assertEqual(pauses(youtube, 20), {0}, 'as always')
+        self.assertEqual(pauses(youtube, 25, saved=5), {0}, 'those are not asked for')
+        self.assertEqual(pauses(VIDEO_URL, 30), {0}, 'TikTok has nothing to do with it')
 
     def test_a_saved_video_starts_the_count_again(self):
         four = [self.failed('rejected')] * 4

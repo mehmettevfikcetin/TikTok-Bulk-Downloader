@@ -14,10 +14,16 @@ _TIKTOK_HEADERS = {
 }
 
 _TIKTOK_RE = re.compile(r'https?://([\w-]+\.)*tiktok\.com([/?#]|$)', re.IGNORECASE)
+_YOUTUBE_RE = re.compile(
+    r'https?://([\w-]+\.)*(youtube\.com|youtu\.be|youtube-nocookie\.com)([/?#]|$)', re.IGNORECASE)
 
 
 def is_tiktok(url):
     return bool(_TIKTOK_RE.match(url or ''))
+
+
+def is_youtube(url):
+    return bool(_YOUTUBE_RE.match(url or ''))
 
 
 def options(url, quality=None):

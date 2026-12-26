@@ -153,6 +153,15 @@ class SiteOptionsTest(unittest.TestCase):
             self.assertFalse(sites.is_tiktok(link), link)
             self.assertNotIn('http_headers', sites.options(link))
 
+    def test_knows_the_links_of_youtube(self):
+        for link in (WATCH, 'https://youtu.be/abc', 'https://m.youtube.com/watch?v=abc',
+                     'https://music.youtube.com/playlist?list=x', 'http://YOUTUBE.com/shorts/abc',
+                     'https://www.youtube-nocookie.com/embed/abc'):
+            self.assertTrue(sites.is_youtube(link), link)
+        for link in ('https://www.tiktok.com/@youtube.com/video/1', 'https://notyoutube.com/a',
+                     'https://youtube.com.example.org/a', 'https://example.org/youtube.com', '', None):
+            self.assertFalse(sites.is_youtube(link), link)
+
     def chosen(self, *videos, url=WATCH, quality=None):
         formats = [{'format_id': name, 'url': 'https://a.example/v', 'height': height,
                     'width': height * 16 // 9, 'vcodec': codec, 'acodec': 'none', 'ext': ext,

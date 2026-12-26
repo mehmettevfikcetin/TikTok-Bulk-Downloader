@@ -53,7 +53,7 @@ Giriş, Edge'in (yoksa Chrome'un) ayrı ve boş bir penceresinde, TikTok'un kend
 
 ## Development
 
-Flutter draws the window and starts a Python process that fetches and downloads with yt-dlp; the two talk in lines of JSON ([backend.dart](lib/core/services/backend.dart), [main.py](python/main.py)). Seven files in `python/` come from the Android app and differ only in choosing the quality; [compare_with_mobile.py](tool/compare_with_mobile.py) shows how.
+Flutter draws the window and starts a Python process that fetches and downloads with yt-dlp; the two talk in lines of JSON ([backend.dart](lib/core/services/backend.dart), [main.py](python/main.py)). Eight files in `python/` are the same as in the Android app; [compare_with_mobile.py](tool/compare_with_mobile.py) checks that.
 
 **Prerequisites:** Flutter 3.41.4, Visual Studio 2022 (or its Build Tools) with "Desktop development with C++", Python 3.12, [FFmpeg](https://www.gyan.dev/ffmpeg/builds/), Developer Mode of Windows switched on.
 

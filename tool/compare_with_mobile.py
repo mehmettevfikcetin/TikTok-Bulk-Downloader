@@ -1,6 +1,5 @@
-"""Shows how the files that this app has in common with the one for Android differ:
-here the user can choose the quality, and the best one is not limited to what a
-phone can play. The rest of python/ is only for the PC.
+"""Shows whether the files that this app has in common with the one for Android are
+the same. The rest of python/ is only for the PC.
 
     python tool/compare_with_mobile.py ../../tiktok-bulk-downloader-android
 
@@ -11,8 +10,8 @@ import difflib
 import pathlib
 import sys
 
-SHARED = ('app_errors', 'downloader', 'engine', 'link_fetcher', 'queue_store', 'sites',
-          'ytdlp_runner')
+SHARED = ('app_errors', 'downloader', 'engine', 'link_fetcher', 'parts', 'queue_store',
+          'sites', 'ytdlp_runner')
 
 here = pathlib.Path(__file__).resolve().parent.parent / 'python'
 there = pathlib.Path(sys.argv[1]) / 'android' / 'app' / 'src' / 'main' / 'python'

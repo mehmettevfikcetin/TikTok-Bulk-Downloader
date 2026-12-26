@@ -11,6 +11,10 @@ import re
 # Said by this app, not by yt-dlp.
 LIVE = 'This is a live stream'
 
+# YouTube says that the video is not available, to whoever has opened too many
+# within an hour. The second one is what yt-dlp adds.
+_TOO_OFTEN = ('available, try again later', 'rate-limited')
+
 # Order matters: the first group with a matching phrase wins. For example
 # "Unable to download webpage: HTTP Error 404" is not a network problem.
 CODES = (
@@ -26,7 +30,7 @@ CODES = (
         'does not have any videos', 'no video could be found', 'there is no video',
         'no video formats found',
     )),
-    ('rejected', ('not a bot',)),
+    ('rejected', ('not a bot', *_TOO_OFTEN)),
     ('login_required', (
         'log in', 'log into', 'sign in', 'requiring login', '--cookies', 'is private',
     )),
@@ -69,6 +73,11 @@ def classify(message):
             return code
     # yt-dlp asks for a report whenever a site answered in a way it does not know.
     return 'extraction_failed' if _REPORT_HINT_RE.search(message or '') else 'unknown'
+
+
+def asked_too_often(message):
+    """Whether the site wants to be left alone for a while."""
+    return any(phrase in (message or '').lower() for phrase in _TOO_OFTEN)
 
 
 def coded(code, detail=''):
